@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climix Chatbot</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .chat-container {
+            background-color: #fff;
+            width: 100%;
+            max-width: 600px;
+            height: 80vh;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+        .chat-box {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .chat-box .chat-message {
+            display: flex;
+            flex-direction: column;
+            max-width: 75%;
+        }
+        .chat-message.user {
+            align-self: flex-end;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            border-bottom-left-radius: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .chat-message.bot {
+            align-self: flex-start;
+            background-color: #f1f1f1;
+            color: #333;
+            padding: 10px;
+            border-radius: 10px;
+            border-bottom-right-radius: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        input[type="text"] {
+            padding: 15px;
+            font-size: 16px;
+            width: 100%;
+            border: none;
+            border-top: 2px solid #ddd;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">Climix Chatbot</div>
+        <div class="chat-box" id="chat-box"></div>
+        <input type="text" id="user-input" placeholder="Type your message..." autofocus />
+    </div>
+
+    <script>
+        const predefinedResponses = {
+            "hi": "Hello! I'm Climix here to assist you.",
+            "what is a game": "A game is a structured form of play or competitive activity, usually undertaken for enjoyment but sometimes used as an educational tool.",
+            "what is artificial intelligence": "Artificial intelligence (AI) is the simulation of human intelligence processes by machines, especially computer systems.",
+            "what is science": "Science is the systematic study of the structure and behavior of the physical and natural world through observation and experiment.",
+            "what is machine learning": "Machine learning is a subset of AI that allows systems to learn from data, identify patterns, and make decisions with minimal human intervention.",
+            "what is deep learning": "Deep learning is a class of machine learning techniques that uses algorithms inspired by the structure and function of the human brain, called artificial neural networks.",
+            "what is blockchain": "Blockchain is a decentralized digital ledger that records transactions across many computers in such a way that the registered transactions cannot be altered retroactively.",
+            "what is cloud computing": "Cloud computing is the delivery of computing services like servers, storage, databases, networking, software, over the internet, also known as the cloud.",
+            "what is quantum computing": "Quantum computing is a type of computing that takes advantage of the strange, probabilistic behavior of quantum mechanics to perform complex calculations at speeds unimaginable for classical computers.",
+            "what is 5G": "5G is the fifth generation of mobile network technology, designed to provide faster speeds, lower latency, and better connectivity for devices.",
+            "what is the internet of things": "The Internet of Things (IoT) refers to the network of physical devices embedded with sensors, software, and other technologies to connect and exchange data with other devices over the internet.",
+            "who was albert einstein": "Albert Einstein was a German-born theoretical physicist, best known for developing the theory of relativity, and for his famous equation E=mc².",
+            "who was isaac newton": "Isaac Newton was an English mathematician, physicist, astronomer, and author widely recognized for his laws of motion and gravitation.",
+            "who created you": "I was created by two students (SABARI.A AND ASWANTH.SV) from Velammal Bodhi Campus Kanchipuram to assist you with any queries.",
+            "what is your name": "I am Climix, your friendly chatbot!",
+            "how are you": "I'm just a chatbot, but I'm always ready to help you!",
+            "can you help me with homework": "Sure! Let me know what you're working on, and I'll do my best to assist.",
+            "what is your purpose": "My purpose is to assist you with information, answer questions, and engage in friendly conversation."
+        };
+
+        // Function to display chat messages
+        function displayMessage(message, sender) {
+            const chatBox = document.getElementById('chat-box');
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', sender === 'user' ? 'user' : 'bot');
+            messageDiv.innerHTML = `<p>${message}</p>`;
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight; // Scroll to the latest message
+        }
+
+        // Function to handle user input
+        function handleUserInput(input) {
+            const normalizedInput = input.toLowerCase().trim();
+
+            // Check for predefined responses first
+            if (predefinedResponses[normalizedInput]) {
+                displayMessage(predefinedResponses[normalizedInput], 'bot');
+            } else {
+                // Fallback to Wikipedia API for answers
+                fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${normalizedInput}&format=json`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const result = data[1][0];
+                        if (result) {
+                            displayMessage(result, 'bot');
+                        } else {
+                            displayMessage("Sorry, I couldn't find any relevant information.", 'bot');
+                        }
+                    })
+                    .catch(() => {
+                        displayMessage("Sorry, something went wrong. Please try again later.", 'bot');
+                    });
+            }
+        }
+
+        // Event listener for user input
+        document.getElementById('user-input').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                const userInput = event.target.value;
+                if (userInput.trim()) {
+                    displayMessage(userInput, 'user');
+                    handleUserInput(userInput);
+                    event.target.value = ''; // Clear input field
+                }
+            }
+        });
+
+        // Initial greeting message
+        displayMessage("Hello! I'm Climix, your friendly chatbot. How can I assist you today?", 'bot');
+    </script>
+
+</body>
+</html>

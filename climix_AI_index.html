@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climix AI</title>
+    <style>
+        /* General Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f4f8; /* Light grayish-blue background */
+            color: #333;
+            overflow: hidden;
+            transition: background-color 1s ease;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 50px auto;
+            background-color: rgba(255, 255, 255, 0.85); /* Transparent background for glass effect */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px); /* Frosted glass effect */
+            transition: background-color 1s ease;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2196F3;
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            margin: 8px 0;
+            outline: none;
+            border: 1px solid #ccc;
+            transition: all 0.3s ease;
+        }
+
+        /* Input and button hover/focus effects */
+        input:focus, button:hover {
+            transform: scale(1.05);
+            border-color: #4CAF50;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.4);
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* Location button styling */
+        .location-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        /* Hidden elements */
+        .hidden {
+            display: none;
+        }
+
+        .response {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #333;
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        .time-display, .date-display {
+            font-size: 16px;
+            color: #333;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .weather-background {
+            background-color: #e0f7fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        /* Alert Styling */
+        .alert {
+            background-color: #ffcccb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: red;
+            font-weight: bold;
+        }
+
+        .hazard-note {
+            background-color: #f8d7da;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        /* Chatbot Modal */
+        .chatbot-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chatbot-modal-content {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .chatbot-btn {
+            background-color: #2196F3;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+            text-align: center;
+            cursor: pointer;
+            width: 100%;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-btn:hover {
+            transform: scale(1.05);
+            background-color: #0b7dda;
+        }
+
+        /* Media Queries for mobile responsiveness */
+        @media screen and (max-width: 600px) {
+            .container {
+                padding: 15px;
+                margin-top: 20px;
+            }
+            input, button {
+                font-size: 14px;
+            }
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Climix AI</h1>
+    <div class="input-group" id="nameInputGroup">
+        <input type="text" id="userName" placeholder="Enter your name" tabindex="1" aria-label="Enter your name" />
+        <button onclick="submitName()" tabindex="2" aria-label="Submit name">Enter</button>
+    </div>
+    <div id="weatherSection" class="hidden">
+        <div class="input-group">
+            <input type="text" id="cityInput" placeholder="Enter city name" tabindex="3" aria-label="Enter city name" />
+        </div>
+        <button onclick="fetchWeather()" tabindex="4" aria-label="Get weather">Get Weather</button>
+        <button class="location-btn" onclick="getCurrentLocation()" tabindex="5" aria-label="Use current location">Use Current Location</button>
+        <div class="response" id="responseText"></div>
+        <div id="hazardSection" class="hazard-note hidden"></div>
+        <div id="weatherImage" class="weather-background hidden"></div>
+    </div>
+
+    <!-- Chatbot Button -->
+    <div class="chatbot-btn" onclick="openChatbot()" tabindex="6" aria-label="Open Chatbot">Open Chatbot</div>
+</div>
+
+<div class="time-display" id="timeDisplay"></div>
+<div class="date-display" id="dateDisplay"></div>
+
+<!-- Chatbot Modal -->
+<div class="chatbot-modal" id="chatbotModal">
+    <div class="chatbot-modal-content">
+        <h2>Chatbot</h2>
+        <p id="chatbotResponse">Hi! How can I assist you today?</p>
+        <textarea id="chatbotInput" rows="4" placeholder="Type your message here..." style="width: 100%;"></textarea>
+        <br>
+        <button onclick="sendChatbotMessage()">Send</button>
+        <button onclick="closeChatbot()">Close Chatbot</button>
+    </div>
+</div>
+
+<!-- Audio Files for Sound Effects -->
+<audio id="inputSound" src="https://www.soundjay.com/button/beep-07.wav"></audio>
+<audio id="weatherSound" src="https://www.soundjay.com/button/beep-09.wav"></audio>
+<audio id="errorSound" src="https://www.soundjay.com/button/beep-10.wav"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/button/beep-08.wav"></audio>
+
+<script>
+    const apiKey = "5fdb614a092a7ef1c12b288f188127a0";
+
+    function submitName() {
+        const userName = document.getElementById("userName").value.trim();
+        const nameInputGroup = document.getElementById("nameInputGroup");
+        const weatherSection = document.getElementById("weatherSection");
+        const responseText = document.getElementById("responseText");
+
+        document.getElementById("submitSound").play();
+
+        if (userName.length > 0) {
+            nameInputGroup.style.display = "none";
+            weatherSection.classList.remove("hidden");
+            const greeting = getGreeting();
+            responseText.innerHTML = `${greeting}, ${userName}!<br>Now enter a city or use your current location.`;
+        } else {
+            document.getElementById("errorSound").play();
+            responseText.innerHTML = "Please enter a valid name.";
+        }
+    }
+
+    function fetchWeatherByCoordinates(lat, lon) {
+        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.cod === 200) {
+                    displayWeather(data);
+                } else {
+                    showError("Unable to retrieve weather data.");
+                }
+            })
+            .catch(error => showError(error));
+    }
+
+    function fetchWeather() {
+        const city = document.getElementById("cityInput").value.trim();
+        const responseText = document.getElementById("responseText");
+        const weatherSound = document.getElementById("weatherSound");
+
+        weatherSound.play();
+
+        if (city.length > 0) {
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.cod === 200) {
+                        displayWeather(data);
+                    } else {
+                        showError("City not found.");
+                    }
+                })
+                .catch(error => showError(error));
+        } else {
+            showError("Please enter a city name.");
+        }
+    }
+
+    function displayWeather(data) {
+        const responseText = document.getElementById("responseText");
+        const hazardSection = document.getElementById("hazardSection");
+        const weatherData = data.main;
+        const weather = data.weather[0];
+        const cityName = data.name;
+
+        const temperature = weatherData.temp;
+        const description = weather.description;
+        const humidity = weatherData.humidity;
+        const tempMin = weatherData.temp_min;
+        const tempMax = weatherData.temp_max;
+
+        // Display weather information
+        responseText.innerHTML = `Weather in ${cityName}:<br>
+                                  Temperature: ${temperature}°C (Min: ${tempMin}°C, Max: ${tempMax}°C)<br>
+                                  Description: ${description.charAt(0).toUpperCase() + description.slice(1)}<br>
+                                  Humidity: ${humidity}%`;
+
+        if (temperature > 30) {
+            hazardSection.classList.remove("hidden");
+            hazardSection.innerHTML = "⚠️ Warning: Hot Weather - Stay hydrated!";
+        } else {
+            hazardSection.classList.add("hidden");
+        }
+
+        suggestFood(temperature);
+        displayWeatherImage(weather.main);
+    }
+
+    function suggestFood(temp) {
+        let suggestion = "";
+
+        if (temp > 30) {
+            suggestion = "Drink plenty of water and enjoy some refreshing fruits.";
+        } else if (temp < 10) {
+            suggestion = "How about some hot soup to warm up?";
+        } else {
+            suggestion = "A light salad or sandwich would be perfect for today.";
+        }
+
+        const responseText = document.getElementById("responseText");
+        responseText.innerHTML += `<br><b>Food Suggestion:</b> ${suggestion}`;
+    }
+
+    function displayWeatherImage(weatherType) {
+        const weatherImage = document.getElementById("weatherImage");
+
+        // Weather images based on condition
+        let imageUrl = '';
+        if (weatherType === 'Clear') {
+            imageUrl = 'images/clear-sky.png';
+        } else if (weatherType === 'Rain') {
+            imageUrl = 'images/rainy.png';
+        } else if (weatherType === 'Clouds') {
+            imageUrl = 'images/cloudy.png';
+        } else if (weatherType === 'Snow') {
+            imageUrl = 'images/snowy.png';
+        } else if (weatherType === 'Thunderstorm') {
+            imageUrl = 'images/thunderstorm.png';
+        }
+
+        weatherImage.innerHTML = `<img src="${imageUrl}" alt="${weatherType}" style="width: 100%; border-radius: 8px;">`;
+        weatherImage.classList.remove("hidden");
+    }
+
+    function getCurrentLocation() {
+        document.getElementById("weatherSound").play();
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                fetchWeatherByCoordinates(lat, lon);
+            }, (error) => {
+                showError("Unable to retrieve your location.");
+            });
+        } else {
+            showError("Geolocation is not supported by this browser.");
+        }
+    }
+
+    function showError(message) {
+        const responseText = document.getElementById("responseText");
+        const errorSound = document.getElementById("errorSound");
+
+        errorSound.play();
+        responseText.innerHTML = message;
+    }
+
+    function getGreeting() {
+        const hour = new Date().getHours();
+        if (hour < 12) return "Good morning";
+        if (hour < 18) return "Good afternoon";
+        return "Good evening";
+    }
+
+    function openChatbot() {
+        window.location.href = "chatbot.html"; // Open the chatbot.html file in the same folder
+    }
+
+    function closeChatbot() {
+        document.getElementById("chatbotModal").style.display = "none";
+    }
+
+    function sendChatbotMessage() {
+        const userMessage = document.getElementById("chatbotInput").value.trim();
+        const chatbotResponse = document.getElementById("chatbotResponse");
+
+        if (userMessage.length > 0) {
+            chatbotResponse.innerHTML = `You said: ${userMessage}`;
+        } else {
+            chatbotResponse.innerHTML = "Please type a message.";
+        }
+    }
+
+    // Update time and date on page load and every minute
+    function updateDateTime() {
+        const timeDisplay = document.getElementById("timeDisplay");
+        const dateDisplay = document.getElementById("dateDisplay");
+        const now = new Date();
+
+        const hours = now.getHours().toString().padStart(2, "0");
+        const minutes = now.getMinutes().toString().padStart(2, "0");
+        const time = `${hours}:${minutes}`;
+
+        const day = now.toLocaleDateString("en-US", { weekday: "long" });
+        const date = now.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+        timeDisplay.innerHTML = `Time: ${time}`;
+        dateDisplay.innerHTML = `DAY: ${day}, ${date}`;
+    }
+
+    setInterval(updateDateTime, 60000); // Update every minute
+    updateDateTime(); // Initial call to display time/date on load
+</script>
+
+</body>
+</html>
